@@ -1,5 +1,7 @@
 # Branching and council governance review
 
+The standing council described below is historical. Use the [focused review rule](../../SPRINT-RULES.md#focused-review) for current work.
+
 **Date:** 28 November 2026 · **Status:** Proposed
 
 ## Findings

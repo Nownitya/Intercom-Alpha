@@ -1,5 +1,7 @@
 # Rider intercom · Council proposal
 
+The standing council described below is historical. Use the [focused review rule](../../SPRINT-RULES.md#focused-review) for current work.
+
 **Status:** Proposed · **Council review:** 27 November 2026
 
 ## Product milestone

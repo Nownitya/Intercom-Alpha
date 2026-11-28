@@ -649,7 +649,7 @@ Target rider field beta · GSD reference pending · Proposed
 | ICA-4201 — Ten-rider BLE baseline | Proposed | Test 4 iPhones + 6 Androids interleaved, grouped and stretched. Rotate the only mixed-device bridge. | Field report records first voice, latency, intelligibility, recovery, battery and manual actions. |
 | ICA-4202 — Shared Wi-Fi comparison | Proposed | Compare local LAN or hotspot with BLE under matching conditions. Exercise both host roles and upstream internet disabled. | Results substantiate whether Wi-Fi improves capacity or recovery on selected phones. |
 | ICA-4203 — Concurrent dual-transport trial | Proposed | Test a phone carrying BLE and Wi-Fi simultaneously. Verify forwarding, path change and packet identity. | A bridge passes two-way live voice and no duplicate audio, or the candidate is explicitly deferred with evidence. |
-| ICA-4204 — India field acceptance | Proposed | Validate installation with India accounts or signed beta builds, representative devices and headsets, wind, obstructions, phone calls, lock-screen behavior and recovery. | Council reviews native usability and field evidence against agreed thresholds and records the supported scope. |
+| ICA-4204 — India field acceptance | Proposed | Validate installation with India accounts or signed beta builds, representative devices and headsets, wind, obstructions, phone calls, lock-screen behavior and recovery. | Verify native usability and field evidence against agreed thresholds and record the supported scope. |
 
 ### Sprint 43
 
@@ -661,4 +661,4 @@ Target release recommendation · GSD reference pending · Proposed
 | --- | --- | --- | --- |
 | ICA-4301 — Twenty-rider controlled and route runs | Proposed | Run a representative mixed convoy and stretched chain with overlapping speech, wind, group split and join/leave. | Publish observed capacity, usable hop count, intelligibility, battery and recovery bounds. |
 | ICA-4302 — Release UX and documentation | Proposed | Resolve field usability gaps and reconcile MRD, BRD, PRD, DESIGN, architecture and public support guidance. | Owner signs off native journey and published claims map to evidence. |
-| ICA-4303 — Rider release verification | Proposed | Link signed release builds and field results to the applicable release gates. | Council records a go/no-go for the measured limits and release artifacts are verified under the approved roadmap. |
+| ICA-4303 — Rider release verification | Proposed | Link signed release builds and field results to the applicable release gates. | Record the release decision against the measured limits and verify release artifacts under the approved roadmap. |

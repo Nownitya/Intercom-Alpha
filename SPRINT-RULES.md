@@ -21,11 +21,11 @@ after the project owner has seen the mockup and approved the direction.
 
 Track sprints and phases in the planning records. All story branches start at current `origin/main` and target `main` directly. See the [branching policy](docs/BRANCHING.md).
 
-## Council decisions
+## Focused review
 
-The council prioritizes scope and decides routine native UX and transport trade-offs within the approved roadmap. It may withhold a phase exit recommendation when acceptance evidence is incomplete. GSD records the decision, owner, evidence, open risks and the milestone that will revisit it. Ralph implements approved stories. OpenCodeReview independently reviews changes.
+Work directly on the requested scope. For Ralph stories, use OpenCodeReview as the routine pre-commit review and record findings and blockers once. Run council or specialist reviews only at the owner's request.
 
-The project owner approves native mockups, roadmap sequencing, release scope, production publishing and emergency exceptions. Bring the relevant platform, protocol, field QA, security or release reviewer into decisions affecting their area. Apply the [branching policy](docs/BRANCHING.md) for review and release paths.
+The owner retains native mockup, roadmap and release approval. GSD verifies phase exits.
 
 ## Sprint reports
 

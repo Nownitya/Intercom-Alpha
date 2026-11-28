@@ -1,5 +1,7 @@
 # Sprint 38 · Rider intercom product audit
 
+The standing council described below is historical. Use the [focused review rule](../../SPRINT-RULES.md#focused-review) for current work.
+
 27 November 2026 · Findings and proposed priorities
 
 ## Product direction
