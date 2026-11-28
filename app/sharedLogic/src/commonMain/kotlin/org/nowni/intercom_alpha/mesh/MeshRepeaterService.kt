@@ -174,7 +174,7 @@ class MeshRepeaterService(
 
         // 4. Handle Repeater Diagnostic Ping
         if (packet is MeshPacket.Control && packet.type == ControlType.REPEATER_PING) {
-            handleDiagnosticPing(packet, now)
+            buildDiagnosticPong(packet, now)?.let { packetOutbox?.invoke(it) }
         }
 
         // 5. Evaluate forwarding / TTL decrement
@@ -280,12 +280,20 @@ class MeshRepeaterService(
         return Companion.decodeBeaconPayload(packet)
     }
 
-    private fun handleDiagnosticPing(packet: MeshPacket.Control, now: Long) {
+    /**
+     * Answers a link check without relaying the request or counting it as forwarded traffic.
+     */
+    fun answerDiagnosticPing(packet: MeshPacket.Control, arrivalTimeMs: Long = timeProvider()): MeshPacket.Control? {
+        if (!isRunning || packet.type != ControlType.REPEATER_PING || packet.senderId == repeaterId) return null
+        return buildDiagnosticPong(packet, arrivalTimeMs)
+    }
+
+    private fun buildDiagnosticPong(packet: MeshPacket.Control, now: Long): MeshPacket.Control? {
         val pingPayload = try {
             json.decodeFromString<RepeaterPingPayload>(packet.payload.decodeToString())
         } catch (_: Exception) {
             null
-        } ?: return
+        } ?: return null
 
         val pong = RepeaterPongPayload(
             repeaterId = repeaterId,
@@ -297,13 +305,11 @@ class MeshRepeaterService(
         )
 
         val encodedPong = json.encodeToString(pong).encodeToByteArray()
-        val pongPacket = MeshPacket.Control(
+        return MeshPacket.Control(
             senderId = repeaterId,
             type = ControlType.REPEATER_PONG,
             payload = encodedPong
         )
-
-        packetOutbox?.invoke(pongPacket)
     }
 
     private fun recordNeighbor(senderId: String, now: Long) {

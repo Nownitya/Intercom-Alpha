@@ -8,11 +8,13 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.os.BatteryManager
 import android.os.Binder
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -22,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.nowni.intercom_alpha.MainActivity
 import org.nowni.intercom_alpha.audio.AudioEngine
 import org.nowni.intercom_alpha.audio.AudioEngineConfig
@@ -34,6 +37,7 @@ import org.nowni.intercom_alpha.headset.HeadsetManager
 import org.nowni.intercom_alpha.headset.HeadsetManagerImpl
 import org.nowni.intercom_alpha.mesh.ControlType
 import org.nowni.intercom_alpha.mesh.MeshConfig
+import org.nowni.intercom_alpha.mesh.MeshPacket
 import org.nowni.intercom_alpha.mesh.MeshRepeaterService
 import org.nowni.intercom_alpha.mesh.MeshTransport
 import org.nowni.intercom_alpha.mesh.MeshTransportImpl
@@ -51,6 +55,7 @@ import org.nowni.intercom_alpha.channel.ChannelAudioFrame
 import org.nowni.intercom_alpha.telemetry.ConvoyGpsTracker
 import org.nowni.intercom_alpha.telemetry.GpsCoordinate
 import org.nowni.intercom_alpha.text.MeshTextManager
+import java.util.UUID
 
 class IntercomForegroundService : Service() {
 
@@ -196,11 +201,28 @@ class IntercomForegroundService : Service() {
     }
 
     private var isRepeaterMode: Boolean = false
+    private var repeaterReplyScope: CoroutineScope? = null
+    private val stationaryRepeater by lazy {
+        MeshRepeaterService(
+            repeaterId = UUID.randomUUID().toString(),
+            repeaterName = currentPeerName,
+            batteryPercentProvider = {
+                getSystemService(BatteryManager::class.java)
+                    ?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+                    ?.takeIf { it in 0..100 } ?: -1
+            }
+        )
+    }
 
     fun setRepeaterMode(active: Boolean) {
+        if (isRepeaterMode == active) return
         Log.d(TAG, "setRepeaterMode($active)")
         isRepeaterMode = active
         if (active) {
+            stationaryRepeater.start()
+            repeaterReplyScope = CoroutineScope(
+                serviceScope.coroutineContext + SupervisorJob(serviceScope.coroutineContext[Job])
+            )
             // Release audio recording and playout pipelines to save battery and dedicate RF to relay
             audioTxJob?.cancel()
             audioTxJob = null
@@ -214,6 +236,7 @@ class IntercomForegroundService : Service() {
                 }
             }
         } else {
+            stopRepeaterDiagnostics()
             // Restore intercom audio pipelines if session is still active
             if (isSessionActive) {
                 serviceScope.launch {
@@ -226,6 +249,29 @@ class IntercomForegroundService : Service() {
             }
         }
         updateNotification()
+    }
+
+    private fun stopRepeaterDiagnostics() {
+        if (repeaterReplyScope == null) return
+        repeaterReplyScope?.cancel()
+        repeaterReplyScope = null
+        stationaryRepeater.stop()
+    }
+
+    private suspend fun answerRepeaterPing(packet: MeshPacket.Control) {
+        withContext(Dispatchers.Main.immediate) {
+            val replyScope = repeaterReplyScope ?: return@withContext
+            val reply = stationaryRepeater.answerDiagnosticPing(packet) ?: return@withContext
+            replyScope.launch {
+                try {
+                    meshTransport.sendControl(reply.type, reply.payload)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "Error sending repeater diagnostic reply", e)
+                }
+            }
+        }
     }
 
     private fun startIntercomSession(groupId: String, peerName: String) {
@@ -330,6 +376,7 @@ class IntercomForegroundService : Service() {
                 controlRxJob = serviceScope.launch(Dispatchers.Default) {
                     for (controlPacket in meshTransport.incomingControl) {
                         when (controlPacket.type) {
+                            ControlType.REPEATER_PING -> answerRepeaterPing(controlPacket)
                             ControlType.REPEATER_PONG -> {
                                 val pong = MeshRepeaterService.decodePongPayload(controlPacket)
                                 if (pong != null) {
@@ -432,6 +479,8 @@ class IntercomForegroundService : Service() {
         Log.d(TAG, "Executing explicit user disconnect: stopping audio, mesh, and notification")
         try {
             isSessionActive = false
+            isRepeaterMode = false
+            stopRepeaterDiagnostics()
             _isTransmitting.value = false
             _connectedPeers.value = emptyList()
 

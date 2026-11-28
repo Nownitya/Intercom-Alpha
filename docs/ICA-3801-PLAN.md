@@ -10,8 +10,18 @@ Basecamp is optional for group rides. For Sprint 38, use an Android phone runnin
 
 ## 1. Prepare the sprint and verify the phone interface
 
-- Integrate the Sprint 37 closeout into the local integration branch before creating the Sprint 38 branch from it. Preserve the existing working changes. Create the Sprint 38 Ralph queue on that branch and take one story at a time.
+- Sprint 37 is integrated in main. Start ICA-3801 on a short-lived story branch from current origin/main, target main in the PR, and take one Ralph story at a time.
 - Verify the Android phone in stationary repeater mode against the existing MeshTransport GATT contract and MeshRepeaterService beacon and ping/pong formats. Determine which desktop and browser environments can use that BLE connection. Record the app build, Android version, permissions, and evidence of connection, telemetry, and a diagnostic round trip.
+
+### Android prerequisite
+
+Source review on 28 November found that Android's foreground service pauses local audio in repeater mode and consumes inbound repeater beacon and pong messages. Its receive loop has no repeater ping handler. The shared UI creates its own MeshRepeaterService instance, and the Android foreground service has no transport-connected instance to emit diagnostic replies. A console ping cannot establish the planned round trip through that receive path today.
+
+For the first Ralph slice, connect the existing shared MeshRepeaterService to the Android foreground service and route inbound repeater pings to it while stationary repeater mode is active. Reuse the shared beacon and pong payloads and correlate the returned pong with the initiating request. Check mode-off and service-stop behavior. Exercise the service-to-transport path with controlled packet evidence before declaring the phone ready for a console. The console's forwarding and reconnect gates still require an operator host and physical phone.
+
+### GATT boundary to verify
+
+Android currently advertises manufacturer data and its GATT send path targets the mesh peer list. A console acting as a central may connect without entering that list. Before relying on an external console, verify discovery, characteristic subscription, notification delivery to that central, and the full serialized payload size. Keep transport replies and forwarding metrics distinct. Start with one proven operator host, then evaluate the second host against the same regression matrix.
 
 ## 2. Build and test the shared connection state
 
