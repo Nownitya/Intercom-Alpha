@@ -8,8 +8,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,15 +27,16 @@ import org.nowni.intercom_alpha.feature.home.state.HomeUiAction
 import org.nowni.intercom_alpha.feature.home.state.HomeUiState
 import org.nowni.intercom_alpha.text.CannedMessageCode
 import org.nowni.intercom_alpha.ui.components.*
+import org.nowni.intercom_alpha.ui.theme.ActivityProfile
 import org.nowni.intercom_alpha.ui.theme.IntercomTokens
 import org.nowni.intercom_alpha.ui.theme.LocalTacticalColors
 import kotlin.math.roundToInt
 
-enum class TacticalNavTab {
-    VOICE,
-    RADAR,
-    ELEVATION,
-    CONVOY
+enum class TacticalNavTab(val label: String) {
+    VOICE("Intercom"),
+    RADAR("Radar"),
+    ELEVATION("Trail"),
+    CONVOY("Convoy")
 }
 
 @Composable
@@ -41,7 +47,14 @@ fun MainCockpitScreen(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalTacticalColors.current
-    var activeTab by remember { mutableStateOf(TacticalNavTab.VOICE) }
+    val profile = uiState.activityProfile
+    var activeTab by rememberSaveable(profile) { mutableStateOf(TacticalNavTab.VOICE) }
+    val motorbike = profile == ActivityProfile.MOTORBIKE
+    val selectedTab = if (motorbike && activeTab == TacticalNavTab.ELEVATION) {
+        TacticalNavTab.RADAR
+    } else {
+        activeTab
+    }
 
     Box(
         modifier = modifier
@@ -62,7 +75,9 @@ fun MainCockpitScreen(
                 isCongested = uiState.meshCongestionSnapshot.isThrottled,
                 batteryPercentage = if (uiState.accessoryState.batteryPercent >= 0) uiState.accessoryState.batteryPercent else 85,
                 isCloudConnected = uiState.isCloudBridgeConnected,
-                onOpenRoster = { activeTab = TacticalNavTab.CONVOY },
+                onOpenRoster = {
+                    if (profile != ActivityProfile.MINIMAL) activeTab = TacticalNavTab.CONVOY
+                },
                 onOpenDiagnostics = {}
             )
 
@@ -74,18 +89,31 @@ fun MainCockpitScreen(
             ) {
                 when (activeTab) {
                     TacticalNavTab.VOICE -> VoiceCockpitTab(uiState, onAction)
-                    TacticalNavTab.RADAR -> RadarTab(uiState, onAction)
-                    TacticalNavTab.ELEVATION -> ElevationTab(uiState)
+                    TacticalNavTab.RADAR -> RadarTab(
+                        uiState,
+                        onAction,
+                        onOpenTrail = if (motorbike) ({ activeTab = TacticalNavTab.ELEVATION }) else null
+                    )
+                    TacticalNavTab.ELEVATION -> if (motorbike) {
+                        Column {
+                            TextButton(onClick = { activeTab = TacticalNavTab.RADAR }) {
+                                Text("Back to Radar")
+                            }
+                            ElevationTab(uiState)
+                        }
+                    } else {
+                        ElevationTab(uiState)
+                    }
                     TacticalNavTab.CONVOY -> ConvoyTab(uiState, onAction)
                 }
             }
 
             // 3. Bottom Dock Navigation Bar (Hidden in Minimal Profile)
-            if (uiState.activityProfile != org.nowni.intercom_alpha.ui.theme.ActivityProfile.MINIMAL) {
+            if (profile != ActivityProfile.MINIMAL) {
                 TacticalDockBar(
-                    selectedTab = activeTab,
-                    onSelectTab = { activeTab = it },
-                    unreadCount = uiState.unreadTextCount
+                    tabs = TacticalNavTab.entries.filter { !motorbike || it != TacticalNavTab.ELEVATION },
+                    selectedTab = selectedTab,
+                    onSelectTab = { activeTab = it }
                 )
             }
         }
@@ -183,7 +211,8 @@ private fun VoiceCockpitTab(
 @Composable
 private fun RadarTab(
     uiState: HomeUiState,
-    onAction: (HomeUiAction) -> Unit
+    onAction: (HomeUiAction) -> Unit,
+    onOpenTrail: (() -> Unit)?
 ) {
     val colors = LocalTacticalColors.current
 
@@ -193,6 +222,9 @@ private fun RadarTab(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        if (onOpenTrail != null) {
+            TextButton(onClick = onOpenTrail) { Text("Trail") }
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -489,40 +521,24 @@ private fun HazardQuickPill(
 
 @Composable
 private fun TacticalDockBar(
+    tabs: List<TacticalNavTab>,
     selectedTab: TacticalNavTab,
-    onSelectTab: (TacticalNavTab) -> Unit,
-    unreadCount: Int
+    onSelectTab: (TacticalNavTab) -> Unit
 ) {
     val colors = LocalTacticalColors.current
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .background(colors.surfaceCard)
-            .border(1.dp, colors.surfaceBorder),
-        horizontalArrangement = Arrangement.SpaceAround,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        TacticalNavTab.entries.forEach { tab ->
-            val isSelected = tab == selectedTab
-            val color = if (isSelected) colors.signalActive else colors.textMuted
-
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .clickable { onSelectTab(tab) }
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = tab.name,
-                    color = color,
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = if (isSelected) FontWeight.Black else FontWeight.Bold,
-                    fontSize = 11.sp
+    NavigationBar(containerColor = colors.surfaceCard) {
+        tabs.forEach { tab ->
+            NavigationBarItem(
+                selected = tab == selectedTab,
+                onClick = { onSelectTab(tab) },
+                icon = { Text(tab.label, maxLines = 1) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = colors.signalActive,
+                    unselectedIconColor = colors.textPrimary,
+                    indicatorColor = IntercomTokens.SignalAmberMuted
                 )
-            }
+            )
         }
     }
 }
