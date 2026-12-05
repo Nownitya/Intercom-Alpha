@@ -23,7 +23,10 @@ data class RepeaterUiState(
     val lastPingLatencyMs: Long? = null,
     val isPinging: Boolean = false,
     val isNightStandbyLocked: Boolean = false,
-    val statusMessage: String = "Standby Ready"
+    val statusMessage: String = "Standby Ready",
+    // Mobile operator flow fields
+    val isRepeaterModeActive: Boolean = false,
+    val repeaterTelemetry: org.nowni.intercom_alpha.mesh.RepeaterTelemetry? = null
 )
 
 /**

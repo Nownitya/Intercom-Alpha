@@ -286,6 +286,16 @@ class HomeViewModel(
             }
         }
         viewModelScope.launch {
+            hardwareBridge.isRepeaterModeActive.collect { active ->
+                _uiState.update { it.copy(isRepeaterModeActive = active) }
+            }
+        }
+        viewModelScope.launch {
+            hardwareBridge.repeaterTelemetry.collect { telemetry ->
+                _uiState.update { it.copy(repeaterTelemetry = telemetry) }
+            }
+        }
+        viewModelScope.launch {
             helmetAccessoryManager.remotePttEvents.collect { event ->
                 when (event.action) {
                     RemotePttAction.PRESSED -> onAction(HomeUiAction.StartTransmitting)
