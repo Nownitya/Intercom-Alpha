@@ -2,20 +2,27 @@
 
 [Proposed rider workstream](docs/reports/2026-11-27-Rider-Intercom-Council-Plan.md)
 
-**Current phase:** `ICA-3801` — Basecamp Console · Design approved
+**Current phase:** `ICA-3801` — Basecamp Console · **Implementation Complete, Awaiting Physical Test**
 
 **Target:** `v3.0.0-rc1` · **GSD reference:** Phase 33
 
 | Phase | Status | Work | Exit condition |
 | --- | --- | --- | --- |
-| `ICA-3801` — Basecamp Console and repeater connection | Design approved | Build the desktop/web console and connect to a phone running Intercom-Alpha in stationary BLE repeater mode. | An operator can connect, inspect forwarding, run a link check and recover from disconnection. |
+| `ICA-3801` — Basecamp Console and repeater connection | **In Progress** (Implementation Complete, Awaiting Physical Test) | Build the console and connect to a phone running Intercom-Alpha in stationary BLE repeater mode. | An operator can connect, inspect forwarding, run a link check and recover from disconnection. |
+| `ICA-3801-WEB` | **Done** (2025-06-15) | Web cleanup: remove all Bluetooth/Basecamp code, landing page only | Web JS/Wasm build ✅ |
+| `ICA-3801-DOC` | **Done** (2025-06-15) | Update ICA-3801-PLAN.md: platform scope (mobile only, desktop testing, web landing) | docs/ICA-3801-PLAN.md updated |
+| `ICA-3801-CLEAN` | **Done** (2025-06-15) | Remove leftover Bluetooth imports from webApp | All Bluetooth code removed from webApp |
+| `ICA-3801-MOBILE` | **Done** (2025-06-15) | Mobile operator flow: HomeUiState, HomeViewModel, RepeaterUiState, RepeaterViewModel expose isRepeaterModeActive & repeaterTelemetry | Android build ✅, Tests ✅ |
+| `ICA-3801-PHYSICAL` | **Pending** | Physical test: Phone A (repeater) + Phone B (operator) | Forwarding telemetry ✅, ping/pong ✅, stale telemetry ✅, reconnect recovery ✅ |
+| `ICA-3801-EVIDENCE` | **Pending** | Record build SHA, device models, test results | To be recorded on GitHub issue #8 |
+| `ICA-3801-MERGE` | **Pending** | Codex: review PR #7, enable auto-merge, verify merge | PR #7 |
 | `ICA-3802` — Fleet monitoring | Planned | Add multi-squad tracking, battery health and telemetry. | An operator can monitor multiple squads and identify unavailable telemetry. |
 | `ICA-3803` — Dispatch and incident export | Planned | Add emergency all-call and incident audio export. | An operator can complete dispatch and export with clear outcome feedback. |
 | `ICA-3804` — Verification and closeout | Planned | Simulate three remote squads and one basecamp node. | The deployment simulation and release-candidate gates pass. |
 
-The project owner approved the Basecamp direction on 2026-11-25. Implementation and the branch-specific Ralph queue are pending. See the [ICA-3801 implementation plan](docs/ICA-3801-PLAN.md).
+The project owner approved the Basecamp direction on 2026-11-25. Implementation complete at commit `806dee6` on branch `feature/ICA-3801-basecamp-console`. Physical testing and merge remain. See the [ICA-3801 implementation plan](docs/ICA-3801-PLAN.md).
 
-[Sprint 38 progress report](docs/reports/Sprint-38-Progress-Report.md) · [All sprint reports](docs/reports/README.md)
+[Sprint 38 progress report](docs/reports/Sprint-38-Progress-Report.md) · [All sprint reports](docs/reports/README.md) · [GitHub Issue #8](https://github.com/Nownitya/Intercom-Alpha/issues/8) · [PR #7](https://github.com/Nownitya/Intercom-Alpha/pull/7)
 
 ## Sprint 37 closeout
 

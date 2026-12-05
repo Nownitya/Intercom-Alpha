@@ -87,7 +87,7 @@ Sprint phases are numbered locally within each sprint. GSD references identify t
 | Sprint | Status | Target | GSD reference | Internal phases |
 | --- | --- | --- | --- | --- |
 | [Sprint 37 — Fleet mesh congestion control and adaptive PHY](TASKS.md#sprint-37) | Complete | `v3.0.0-beta2` | GSD Phase 32 | `ICA-3701` → `ICA-3702` → `ICA-3703` → `ICA-3704` |
-| [Sprint 38 — Basecamp dispatch and fleet telemetry](TASKS.md#sprint-38) | Planning | `v3.0.0-rc1` | GSD Phase 33 | `ICA-3801` → `ICA-3802` → `ICA-3803` → `ICA-3804` |
+| [Sprint 38 — Basecamp dispatch and fleet telemetry](TASKS.md#sprint-38) | **In Progress** (Impl Complete, Await Physical Test) | `v3.0.0-rc1` | GSD Phase 33 | `ICA-3801` → `ICA-3802` → `ICA-3803` → `ICA-3804` |
 | [Sprint 39 — Field verification and production release](TASKS.md#sprint-39) | Planned | `v3.0.0` | GSD Phase 34 | `ICA-3901` → `ICA-3902` → `ICA-3903` → `ICA-3904` |
 
-The Sprint 38 design review is the current planning step. Sprint 37 remains the latest completed implementation sprint.
+Sprint 38 implementation complete at commit `806dee6` (branch `feature/ICA-3801-basecamp-console`). Awaiting physical test and merge. Sprint 37 remains the latest completed implementation sprint.

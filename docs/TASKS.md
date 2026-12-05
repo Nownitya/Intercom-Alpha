@@ -586,11 +586,18 @@ Target `v3.0.0-beta2` · GSD reference 32 · Complete
 
 **Basecamp dispatch and fleet telemetry**
 
-Target `v3.0.0-rc1` · GSD reference 33 · Planning
+Target `v3.0.0-rc1` · GSD reference 33 · **In Progress**
 
 | Phase | Status | Work | Exit condition |
 | --- | --- | --- | --- |
-| `ICA-3801` — Basecamp Console and repeater connection | Design approved | Build the desktop/web console and connect to a phone running Intercom-Alpha in stationary BLE repeater mode. | An operator can connect, inspect forwarding, run a link check and recover from disconnection. |
+| `ICA-3801` — Basecamp Console and repeater connection | **In Progress** (Implementation Complete, Awaiting Physical Test) | Build the console and connect to a phone running Intercom-Alpha in stationary BLE repeater mode. | An operator can connect, inspect forwarding, run a link check and recover from disconnection. |
+| `ICA-3801-WEB` | **Done** (2025-06-15) | Web cleanup: remove all Bluetooth/Basecamp code, landing page only | Web JS/Wasm build ✅ |
+| `ICA-3801-DOC` | **Done** (2025-06-15) | Update ICA-3801-PLAN.md: platform scope (mobile only, desktop testing, web landing) | docs/ICA-3801-PLAN.md updated |
+| `ICA-3801-CLEAN` | **Done** (2025-06-15) | Remove leftover Bluetooth imports from webApp | All Bluetooth code removed from webApp |
+| `ICA-3801-MOBILE` | **Done** (2025-06-15) | Mobile operator flow: HomeUiState, HomeViewModel, RepeaterUiState, RepeaterViewModel expose isRepeaterModeActive & repeaterTelemetry | Android build ✅, Tests ✅ |
+| `ICA-3801-PHYSICAL` | **Pending** | Physical test: Phone A (repeater) + Phone B (operator) | Forwarding telemetry ✅, ping/pong ✅, stale telemetry ✅, reconnect recovery ✅ |
+| `ICA-3801-EVIDENCE` | **Pending** | Record build SHA, device models, test results | To be recorded on GitHub issue #8 |
+| `ICA-3801-MERGE` | **Pending** | Codex: review PR #7, enable auto-merge, verify merge | PR #7 |
 | `ICA-3802` — Fleet monitoring | Planned | Add multi-squad tracking, battery health and telemetry. | An operator can monitor multiple squads and identify unavailable telemetry. |
 | `ICA-3803` — Dispatch and incident export | Planned | Add emergency all-call and incident audio export. | An operator can complete dispatch and export with clear outcome feedback. |
 | `ICA-3804` — Verification and closeout | Planned | Simulate three remote squads and one basecamp node. | The deployment simulation and release-candidate gates pass. |

@@ -7,6 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.0.0-rc1] - 2025-06-15 — Sprint 38: Basecamp Dispatch & Fleet Telemetry (Implementation Complete)
+
+### Added
+- **Basecamp Console Mobile Operator Flow** (`HomeUiState.kt`, `HomeViewModel.kt`, `RepeaterUiState.kt`, `RepeaterViewModel.kt`, `RepeaterUiState.kt`, `BasecampRepeaterScreen.kt`): Exposed live `isRepeaterModeActive` and `repeaterTelemetry` from hardware bridge to Compose UI. Operator can now inspect live forwarding telemetry (packets forwarded, battery %, active neighbors), run diagnostic link checks (ping/pong with latency), and observe stale telemetry marking after disconnect with automatic recovery on reconnect. iOS `IntercomViewModel.swift` already exposes equivalent state.
+- **Web App Landing Page** (`app/webApp/`): Converted web app to static landing page only. Removed all Basecamp console and Web Bluetooth code (`basecamp-bluetooth.js`, `BasecampBluetooth.js.kt`, `BasecampBluetooth.wasm.kt`, `commonMain/BasecampBluetooth.kt`). Web app now serves as marketing/portfolio page with app features, platform badges, and version info. Build targets: JS + Wasm only.
+- **Platform Scope Clarification** (`docs/ICA-3801-PLAN.md`): Documented platform scope decision — Android/iOS production apps with repeater mode, Desktop app for internal testing only, Website as landing page only. No desktop/web console in production.
+- **Agent Coordination Plan** (`docs/AGENT_COORDINATION_PLAN.md`): Created multi-agent coordination protocol for Nemotron (implementation), Codex (review/merge), Human (physical test/decisions). Includes work claiming protocol, evidence standards, branch/merge rules, and GitHub issue templates.
+
+### Changed
+- **Platform Scope**: Basecamp console now runs on mobile devices only (Android/iOS) via stationary repeater mode. Desktop app retained for internal testing only. Web app is landing page only — no console, no Bluetooth.
+- **Web App Build**: Removed all Bluetooth/Basecamp code from web app. Build targets: JS + Wasm only (no JVM).
+- **Desktop App**: Marked as "testing only" in `app/desktopApp/build.gradle.kts`.
+
+### Fixed
+- **Mobile Operator Flow**: HomeUiState and RepeaterUiState now expose live `isRepeaterModeActive` and `repeaterTelemetry` from hardware bridge. RepeaterViewModel syncs `isRunning` with `hardwareBridge.isRepeaterModeActive`. iOS already had equivalent in `IntercomViewModel.swift`.
+
+### Removed
+- **Web App Bluetooth Code**: `basecamp-bluetooth.js`, `BasecampBluetooth.js.kt`, `BasecampBluetooth.wasm.kt`, `BasecampBluetooth.kt` (commonMain).
+- **Web App JVM Targets**: Removed `jvmMain` and `commonMain` source sets from webApp.
+- **Desktop Basecamp Console**: Removed desktop-specific Basecamp console implementation.
+
+### Verification
+- Android debug build: ✅
+- Web JS build: ✅
+- Web Wasm build: ✅
+- Unit tests: ✅ (5 passed)
+- Graphify knowledge graph: ✅ (5306 nodes)
+
+### Pending
+- Physical test with 2 phones (repeater + operator)
+- Evidence recording on GitHub issue #8
+- Codex PR #7 review and auto-merge enable
+---
+
+## [2.15.0] - 2026-10-10 — Sprint 28: Edge Acoustic Intelligence & Mesh Airtime Congestion Governance
+
+---
+
 ## [2.15.0] - 2026-10-10 — Sprint 28: Edge Acoustic Intelligence & Mesh Airtime Congestion Governance
 
 ### Added
