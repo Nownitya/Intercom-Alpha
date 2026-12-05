@@ -16,6 +16,11 @@ on:
       - 'sprint/**'
       - 'release/**'
   workflow_dispatch:
+    inputs:
+      iphone_test_build:
+        description: Build an unsigned iPhone IPA for local test signing
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -74,6 +79,23 @@ jobs:
         run: |
           xcodebuild -project app/iosApp/iosApp.xcodeproj -target iosApp \
             -configuration Debug -sdk iphonesimulator ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
+      - name: Build unsigned iPhone test IPA
+        if: inputs.iphone_test_build
+        run: |
+          output="$RUNNER_TEMP/intercom-iphone"
+          xcodebuild -project app/iosApp/iosApp.xcodeproj -target iosApp \
+            -configuration Debug -sdk iphoneos ARCHS=arm64 CODE_SIGNING_ALLOWED=NO \
+            CONFIGURATION_BUILD_DIR="$output/Payload" build
+          xcrun lipo -verify_arch arm64 "$output/Payload/Intercom-Alpha.app/Intercom-Alpha"
+          ditto -c -k --keepParent "$output/Payload" "$output/Intercom-Alpha.ipa"
+      - name: Upload iPhone test IPA
+        if: inputs.iphone_test_build
+        uses: actions/upload-artifact@v4
+        with:
+          name: intercom-alpha-iphone-${{ github.sha }}
+          path: ${{ runner.temp }}/intercom-iphone/Intercom-Alpha.ipa
+          if-no-files-found: error
+          retention-days: 7
 
   release:
     name: Draft GitHub release
