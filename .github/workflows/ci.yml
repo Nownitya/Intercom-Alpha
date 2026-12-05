@@ -85,8 +85,11 @@ jobs:
           output="$RUNNER_TEMP/intercom-iphone"
           xcodebuild -project app/iosApp/iosApp.xcodeproj -target iosApp \
             -configuration Debug -sdk iphoneos ARCHS=arm64 CODE_SIGNING_ALLOWED=NO \
-            CONFIGURATION_BUILD_DIR="$output/Payload" build
-          xcrun lipo -verify_arch arm64 "$output/Payload/Intercom-Alpha.app/Intercom-Alpha"
+            CONFIGURATION_BUILD_DIR="$output/build" build
+          app="$output/build/Intercom-Alpha.app"
+          xcrun lipo "$app/Intercom-Alpha" -verify_arch arm64
+          mkdir -p "$output/Payload"
+          ditto "$app" "$output/Payload/Intercom-Alpha.app"
           ditto -c -k --keepParent "$output/Payload" "$output/Intercom-Alpha.ipa"
       - name: Upload iPhone test IPA
         if: inputs.iphone_test_build
