@@ -15,6 +15,13 @@ dependencies {
     implementation(project(":app:sharedLogic"))
 
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.material3.adaptive.core)
+    implementation(libs.androidx.material3.adaptive.layout)
+    implementation(libs.androidx.material3.adaptive.navigation)
+    implementation(libs.androidx.material3.adaptive.navigation3)
+    implementation(libs.androidx.material3.navigation.suite)
+    implementation(libs.androidx.navigation3.ui)
     implementation(libs.koin.android)
 
     implementation(libs.compose.uiToolingPreview)

@@ -106,6 +106,7 @@ class MeshRepeaterService(
     private val batteryPercentProvider: () -> Int = { 100 },
     private val deduplicator: PacketDeduplicator = PacketDeduplicator(),
     private val timeProvider: () -> Long = { currentTimeMillis() },
+    private val forwardedCount: (() -> Long)? = null,
     private val packetOutbox: ((MeshPacket) -> Unit)? = null
 ) {
     private val json = Json {
@@ -234,7 +235,7 @@ class MeshRepeaterService(
             repeaterName = repeaterName,
             batteryPercent = batteryPercentProvider(),
             activeNeighborCount = activeNeighbors.size,
-            packetsForwarded = packetsForwarded,
+            packetsForwarded = forwardedCount?.invoke() ?: packetsForwarded,
             uptimeSeconds = uptimeSeconds,
             dutyCycleMode = dutyCycleMode,
             isSolarPowered = isStationary
@@ -301,7 +302,7 @@ class MeshRepeaterService(
             pingTimestampMs = pingPayload.timestampMs,
             pongTimestampMs = now,
             batteryPercent = batteryPercentProvider(),
-            packetsForwarded = packetsForwarded
+            packetsForwarded = forwardedCount?.invoke() ?: packetsForwarded
         )
 
         val encodedPong = json.encodeToString(pong).encodeToByteArray()

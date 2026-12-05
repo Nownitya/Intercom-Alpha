@@ -14,6 +14,9 @@ import kotlin.math.roundToInt
  * - Single BLE GATT MTU compliance (compressed payload is 80 to 247 bytes, preventing packet fragmentation).
  * - Smooth linear/Hermite interpolation upsampling on decode.
  * - 100% pure Kotlin Multiplatform with zero external C/JNI or Java dependencies.
+ *
+ * See: obsidian://open?vault=Intercom-Alpha&file=20-Resources%2Fadr%2FADR-003-Audio-Codec-Selection.md
+ * See: obsidian://open?vault=Intercom-Alpha&file=20-Resources%2Fadr%2FADR-010-Pure-KMP-Audio-Codec-And-MTU-Optimization.md
  */
 class AudioCodec(
     val defaultProfile: AudioProfile = AudioProfile.MEDIUM

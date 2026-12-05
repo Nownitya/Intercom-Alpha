@@ -20,6 +20,10 @@ The first source check found that Android receives repeater pongs and beacons bu
 
 ## ICA-3801 regression checklist
 
+On 5 December 2026, the Android 11 OnePlus 6T foreground service logged stationary repeater activation. A Windows BLE central discovered the Intercom manufacturer advertisement (−51 dBm), connected, and discovered the writable and notifiable GATT characteristic. Notification subscription returned `Unreachable`. No beacon or diagnostic round trip was verified. The Android GATT server declares the subscription descriptor but has no descriptor-write callback, and outgoing notifications currently target known mesh peers. Verify subscription handling and external-central delivery before advancing to the console.
+
+The follow-up build acknowledged subscription writes, used GATT connection callbacks to track notification recipients, and sent a compact diagnostic frame to external subscribers. On the same phone and Windows host, a probe subscribed, wrote a 338-byte ping, received a matching 185-byte pong and a complete 190-byte beacon, then disconnected and repeated successfully. The second beacon was 191 bytes. The probe reconnect checks the BLE transport. The operator UI, stale-state behavior, and forwarding-count increase with real mesh traffic remain open.
+
 | Area | Required evidence |
 | --- | --- |
 | Android and audio | Repeater has one authoritative lifecycle tied to the live service. Starting without a service reports failure. Opening or closing the UI does not create a second relay. Repeating bypasses local audio and leaving repeater mode restores audio. |

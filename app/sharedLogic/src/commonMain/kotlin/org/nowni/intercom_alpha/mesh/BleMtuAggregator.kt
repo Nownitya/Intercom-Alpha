@@ -116,6 +116,8 @@ data class BleMtuAggregatorConfig(
  *   [0]   : Sub-frame Payload Length (1..255)
  *   [1]   : Sub-frame Type Discriminator (SubFrameType.code)
  *   [2..N]: Sub-frame Payload Bytes
+ *
+ * See: obsidian://open?vault=Intercom-Alpha&file=20-Resources%2Fadr%2FADR-018-BLE-ATT-MTU-Packing-And-Block-Interleaving.md
  */
 class BleMtuAggregator(
     val config: BleMtuAggregatorConfig = BleMtuAggregatorConfig()

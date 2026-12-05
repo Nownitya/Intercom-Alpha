@@ -8,9 +8,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
@@ -23,6 +29,13 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import intercom_alpha.app.sharedui.generated.resources.Res
+import intercom_alpha.app.sharedui.generated.resources.nav_convoy
+import intercom_alpha.app.sharedui.generated.resources.nav_intercom
+import intercom_alpha.app.sharedui.generated.resources.nav_radar
+import intercom_alpha.app.sharedui.generated.resources.nav_trail
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 import org.nowni.intercom_alpha.feature.home.state.HomeUiAction
 import org.nowni.intercom_alpha.feature.home.state.HomeUiState
 import org.nowni.intercom_alpha.text.CannedMessageCode
@@ -32,11 +45,11 @@ import org.nowni.intercom_alpha.ui.theme.IntercomTokens
 import org.nowni.intercom_alpha.ui.theme.LocalTacticalColors
 import kotlin.math.roundToInt
 
-enum class TacticalNavTab(val label: String) {
-    VOICE("Intercom"),
-    RADAR("Radar"),
-    ELEVATION("Trail"),
-    CONVOY("Convoy")
+enum class TacticalNavTab(val label: String, val icon: DrawableResource) {
+    VOICE("Intercom", Res.drawable.nav_intercom),
+    RADAR("Radar", Res.drawable.nav_radar),
+    ELEVATION("Trail", Res.drawable.nav_trail),
+    CONVOY("Convoy", Res.drawable.nav_convoy)
 }
 
 @Composable
@@ -56,11 +69,15 @@ fun MainCockpitScreen(
         activeTab
     }
 
-    Box(
+    val tabs = TacticalNavTab.entries.filter { !motorbike || it != TacticalNavTab.ELEVATION }
+    val showNavigation = profile != ActivityProfile.MINIMAL
+
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .background(colors.chassisBackground)
     ) {
+        val showRail = showNavigation && maxWidth >= 600.dp && maxHeight >= 480.dp
         Column(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -78,40 +95,61 @@ fun MainCockpitScreen(
                 onOpenRoster = {
                     if (profile != ActivityProfile.MINIMAL) activeTab = TacticalNavTab.CONVOY
                 },
-                onOpenDiagnostics = {}
+                onOpenDiagnostics = onNavigateToRepeater
             )
 
             // 2. Main Tab Body (Anti-slop: strict tab views)
-            Box(
+            Row(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
             ) {
-                when (activeTab) {
-                    TacticalNavTab.VOICE -> VoiceCockpitTab(uiState, onAction)
-                    TacticalNavTab.RADAR -> RadarTab(
-                        uiState,
-                        onAction,
-                        onOpenTrail = if (motorbike) ({ activeTab = TacticalNavTab.ELEVATION }) else null
-                    )
-                    TacticalNavTab.ELEVATION -> if (motorbike) {
-                        Column {
-                            TextButton(onClick = { activeTab = TacticalNavTab.RADAR }) {
-                                Text("Back to Radar")
+                if (showRail) {
+                    NavigationRail(containerColor = colors.surfaceCard) {
+                        tabs.forEach { tab ->
+                            NavigationRailItem(
+                                selected = tab == selectedTab,
+                                onClick = { activeTab = tab },
+                                icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                                label = { Text(tab.label, maxLines = 1) },
+                                colors = NavigationRailItemDefaults.colors(
+                                    selectedIconColor = colors.signalActive,
+                                    unselectedIconColor = colors.textPrimary,
+                                    selectedTextColor = colors.signalActive,
+                                    unselectedTextColor = colors.textPrimary,
+                                    indicatorColor = IntercomTokens.SignalAmberMuted
+                                )
+                            )
+                        }
+                    }
+                }
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    when (activeTab) {
+                        TacticalNavTab.VOICE -> VoiceCockpitTab(uiState, onAction)
+                        TacticalNavTab.RADAR -> RadarTab(
+                            uiState,
+                            onAction,
+                            onOpenTrail = if (motorbike) ({ activeTab = TacticalNavTab.ELEVATION }) else null
+                        )
+                        TacticalNavTab.ELEVATION -> if (motorbike) {
+                            Column {
+                                TextButton(onClick = { activeTab = TacticalNavTab.RADAR }) {
+                                    Text("Back to Radar")
+                                }
+                                ElevationTab(uiState)
                             }
+                        } else {
                             ElevationTab(uiState)
                         }
-                    } else {
-                        ElevationTab(uiState)
+                        TacticalNavTab.CONVOY -> ConvoyTab(uiState, onAction)
                     }
-                    TacticalNavTab.CONVOY -> ConvoyTab(uiState, onAction)
                 }
             }
 
             // 3. Bottom Dock Navigation Bar (Hidden in Minimal Profile)
-            if (profile != ActivityProfile.MINIMAL) {
+            if (showNavigation && !showRail) {
                 TacticalDockBar(
-                    tabs = TacticalNavTab.entries.filter { !motorbike || it != TacticalNavTab.ELEVATION },
+                    tabs = tabs,
                     selectedTab = selectedTab,
                     onSelectTab = { activeTab = it }
                 )
@@ -463,28 +501,28 @@ private fun ConvoyTab(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(uiState.peers) { peer ->
-                    Row(
+                    ListItem(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(IntercomTokens.ShapeCard)
-                            .background(colors.surfaceCard)
-                            .border(1.dp, colors.surfaceBorder, IntercomTokens.ShapeCard)
-                            .padding(12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            .border(1.dp, colors.surfaceBorder, IntercomTokens.ShapeCard),
+                        colors = ListItemDefaults.colors(containerColor = colors.surfaceCard),
+                        headlineContent = {
                             Text(text = peer.name, color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        },
+                        supportingContent = {
                             Text(text = "${peer.rssi} dBm", color = colors.textMuted, fontFamily = FontFamily.Monospace, fontSize = 10.sp)
+                        },
+                        trailingContent = {
+                            Text(
+                                text = if (peer.isConnected) "ONLINE" else "LOST",
+                                color = if (peer.isConnected) colors.signalSuccess else colors.textMuted,
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Black,
+                                fontSize = 10.sp
+                            )
                         }
-                        Text(
-                            text = if (peer.isConnected) "ONLINE" else "LOST",
-                            color = if (peer.isConnected) colors.signalSuccess else colors.textMuted,
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Black,
-                            fontSize = 10.sp
-                        )
-                    }
+                    )
                 }
             }
         }
@@ -532,10 +570,13 @@ private fun TacticalDockBar(
             NavigationBarItem(
                 selected = tab == selectedTab,
                 onClick = { onSelectTab(tab) },
-                icon = { Text(tab.label, maxLines = 1) },
+                icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                label = { Text(tab.label, maxLines = 1) },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = colors.signalActive,
                     unselectedIconColor = colors.textPrimary,
+                    selectedTextColor = colors.signalActive,
+                    unselectedTextColor = colors.textPrimary,
                     indicatorColor = IntercomTokens.SignalAmberMuted
                 )
             )

@@ -46,6 +46,9 @@ import org.nowni.intercom_alpha.mesh.routing.RoutingSnapshot
  *
  * Coordinates live Bluetooth LE mesh hardware, AudioEngine mic/speaker I/O,
  * physical headset button triggers, and stationary basecamp repeater relay mode.
+ *
+ * See: obsidian://open?vault=Intercom-Alpha&file=10-Areas%2FandroidApp%2FAndroidPlatformBridge.kt%20Patterns.md
+ * See: obsidian://open?vault=Intercom-Alpha&file=20-Resources%2Fcode-snippets%2Fandroid%2FBLE%20Advertise-Scan%20Coroutines.md
  */
 class AndroidPlatformBridge private constructor() : IntercomHardwareBridge {
 

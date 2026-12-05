@@ -185,10 +185,12 @@ class MeshRepeaterServiceTest {
 
     @Test
     fun directDiagnosticReplyRequiresActiveRepeater() {
+        var transportForwarded = 0L
         val repeater = MeshRepeaterService(
             repeaterId = "basecamp",
             repeaterName = "Basecamp",
-            batteryPercentProvider = { 72 }
+            batteryPercentProvider = { 72 },
+            forwardedCount = { transportForwarded }
         )
         val ping = MeshRepeaterService.createDiagnosticPing(
             senderId = "console",
@@ -205,6 +207,12 @@ class MeshRepeaterServiceTest {
         assertEquals(1010L, payload.pongTimestampMs)
         assertEquals(72, payload.batteryPercent)
         assertEquals(0L, repeater.telemetry.value.packetsForwarded)
+
+        transportForwarded = 3L
+        val beacon = assertNotNull(MeshRepeaterService.decodeBeaconPayload(repeater.emitBeaconPacket()))
+        assertEquals(3L, beacon.packetsForwarded)
+        val updatedReply = assertNotNull(repeater.answerDiagnosticPing(ping, arrivalTimeMs = 1011L))
+        assertEquals(3L, assertNotNull(MeshRepeaterService.decodePongPayload(updatedReply)).packetsForwarded)
 
         repeater.stop()
         assertNull(repeater.answerDiagnosticPing(ping, arrivalTimeMs = 1020L))

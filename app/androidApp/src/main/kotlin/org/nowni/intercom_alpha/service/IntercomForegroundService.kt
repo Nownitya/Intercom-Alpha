@@ -23,6 +23,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.nowni.intercom_alpha.MainActivity
@@ -63,7 +65,8 @@ class IntercomForegroundService : Service() {
     private val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
     val audioEngine: AudioEngine by lazy { AudioEngineImpl(applicationContext, serviceScope) }
-    val meshTransport: MeshTransport by lazy { MeshTransportImpl(applicationContext, serviceScope) }
+    private val androidMeshTransport by lazy { MeshTransportImpl(applicationContext, serviceScope) }
+    val meshTransport: MeshTransport get() = androidMeshTransport
     val headsetManager: HeadsetManager by lazy { HeadsetManagerImpl(applicationContext, serviceScope) }
     val groupManager: GroupManager by lazy { GroupManagerImpl(meshTransport) }
     val powerManagerHelper: PowerManagerHelper by lazy { PowerManagerHelper(applicationContext) }
@@ -206,6 +209,7 @@ class IntercomForegroundService : Service() {
         MeshRepeaterService(
             repeaterId = UUID.randomUUID().toString(),
             repeaterName = currentPeerName,
+            forwardedCount = { androidMeshTransport.forwardedRelayPackets },
             batteryPercentProvider = {
                 getSystemService(BatteryManager::class.java)
                     ?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
@@ -223,6 +227,13 @@ class IntercomForegroundService : Service() {
             repeaterReplyScope = CoroutineScope(
                 serviceScope.coroutineContext + SupervisorJob(serviceScope.coroutineContext[Job])
             )
+            repeaterReplyScope?.launch {
+                while (isActive) {
+                    val beacon = stationaryRepeater.emitBeaconPacket()
+                    sendRepeaterControl(beacon)
+                    delay(5_000)
+                }
+            }
             // Release audio recording and playout pipelines to save battery and dedicate RF to relay
             audioTxJob?.cancel()
             audioTxJob = null
@@ -262,15 +273,17 @@ class IntercomForegroundService : Service() {
         withContext(Dispatchers.Main.immediate) {
             val replyScope = repeaterReplyScope ?: return@withContext
             val reply = stationaryRepeater.answerDiagnosticPing(packet) ?: return@withContext
-            replyScope.launch {
-                try {
-                    meshTransport.sendControl(reply.type, reply.payload)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Log.w(TAG, "Error sending repeater diagnostic reply", e)
-                }
-            }
+            replyScope.launch { sendRepeaterControl(reply) }
+        }
+    }
+
+    private suspend fun sendRepeaterControl(packet: MeshPacket.Control) {
+        try {
+            meshTransport.sendControl(packet.type, packet.payload)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Error sending repeater control packet", e)
         }
     }
 

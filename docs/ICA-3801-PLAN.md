@@ -8,10 +8,21 @@ Riders join with their phones. They can use the phone mic and speaker or a Bluet
 
 Basecamp is optional for group rides. For Sprint 38, use an Android phone running the app's existing stationary repeater mode as the first verification target. Riders do not need dedicated repeater hardware or a USB accessory.
 
+## Platform Scope (Updated 2025-06-15)
+
+| Platform | Role | Status |
+|----------|------|--------|
+| **Android App** | Full intercom + repeater mode | ✅ Production |
+| **iOS App** | Full intercom + repeater mode | ✅ Production |
+| **Desktop App** | Internal testing only | 🧪 Testing |
+| **Website** | Landing page only (marketing/portfolio) | 🌐 Landing Page |
+
+**Key Decision (2025-06-15):** Basecamp console runs on **mobile devices only** (Android/iOS) via the phone's stationary repeater mode. Desktop app is retained for internal testing. Website is a static landing page — no console, no Bluetooth, no interactivity.
+
 ## 1. Prepare the sprint and verify the phone interface
 
 - Sprint 37 is integrated in main. Start ICA-3801 on a short-lived story branch from current origin/main, target main in the PR, and take one Ralph story at a time.
-- Verify the Android phone in stationary repeater mode against the existing MeshTransport GATT contract and MeshRepeaterService beacon and ping/pong formats. Determine which desktop and browser environments can use that BLE connection. Record the app build, Android version, permissions, and evidence of connection, telemetry, and a diagnostic round trip.
+- Verify the Android phone in stationary repeater mode against the existing MeshTransport GATT contract and MeshRepeaterService beacon and ping/pong formats. Record the app build, Android version, permissions, and evidence of connection, telemetry, and a diagnostic round trip.
 
 ### Android prerequisite
 
@@ -31,6 +42,19 @@ Android currently advertises manufacturer data and its GATT send path targets th
 
 ## 3. Connect the console and verify the exit condition
 
-- Use the existing Compose desktop and web App entry points. Link the console from normal navigation and present connected, connecting, disconnected, and unsupported states. Expose device connection, forwarding metrics, and a link check with success, timeout, and retry feedback.
-- Run the required Gradle tests, Android and iOS simulator compile gates, and desktop/web build checks. Exercise the entire operator flow on each supported host with the Android phone in repeater mode, including Bluetooth loss and reconnection. Record the phone, Android version, app build, and host versions alongside results.
+- Console runs on **mobile devices** (Android/iOS) connecting to a phone in stationary repeater mode. Present connected, connecting, disconnected, and unsupported states. Expose device connection, forwarding metrics, and a link check with success, timeout, and retry feedback.
+- Run the required Gradle tests, Android and iOS simulator compile gates, and desktop/web build checks. Exercise the entire operator flow on supported mobile hosts with the Android phone in repeater mode, including Bluetooth loss and reconnection. Record the phone, Android/iOS version, app build, and host versions alongside results.
 - Run Graphify and the OpenCodeReview preview and rule gates before committing. Record findings and address the required severities. Advance to fleet monitoring when ICA-3801 passes its exit condition.
+
+## 4. Website Cleanup (Completed 2025-06-15)
+
+- Removed all Basecamp console / Bluetooth code from web app
+- Website is now a static landing page: app showcase, features, platform badges, footer
+- No console, no Bluetooth, no interactivity
+- Build targets: JS + Wasm only (no JVM)
+
+## 5. Desktop App Status
+
+- Retained for internal testing only (`app:desktopApp`)
+- Marked "testing only" in `app/desktopApp/build.gradle.kts`
+- Not a production target
