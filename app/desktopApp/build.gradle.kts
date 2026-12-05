@@ -26,3 +26,7 @@ compose.desktop {
         }
     }
 }
+
+// Desktop app is for testing purposes only - not a production target
+// Main targets: Android (app:androidApp) and iOS (app:iosApp)
+// Website (app:webApp) is a landing page only

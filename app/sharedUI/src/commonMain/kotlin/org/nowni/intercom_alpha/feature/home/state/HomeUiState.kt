@@ -62,6 +62,8 @@ data class HomeUiState(
     val latestRepeaterBeacon: org.nowni.intercom_alpha.mesh.RepeaterBeaconPayload? = null,
     val repeaterPingLatencyMs: Long? = null,
     val isPingingRepeater: Boolean = false,
+    val isRepeaterModeActive: Boolean = false,
+    val repeaterTelemetry: org.nowni.intercom_alpha.mesh.RepeaterTelemetry? = null,
 
     // Sprint 18 Offline Vector Terrain & Trail Map State (ICA-1802)
     val trailMapSnapshot: TrailMapSnapshot = TrailMapSnapshot(),

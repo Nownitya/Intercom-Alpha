@@ -9,6 +9,9 @@ import org.nowni.intercom_alpha.currentTimeMillis
  *
  * Prevents broadcast storms in multi-hop mesh flooding by tracking recently seen
  * packets using composite keys and dropping duplicates within a configurable time window.
+ *
+ * See: obsidian://open?vault=Intercom-Alpha&file=20-Resources%2Fadr%2FADR-002-BLE-Mesh-Primary-Transport.md
+ * See: obsidian://open?vault=Intercom-Alpha&file=20-Resources%2Fcode-snippets%2Fshared%2FPacketDeduplicator%20Bloom%20Filter.md
  */
 class PacketDeduplicator(
     private val windowMs: Long = 5_000L,

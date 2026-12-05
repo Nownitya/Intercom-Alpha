@@ -23,6 +23,10 @@ kotlin {
             implementation(project(":app:sharedUI"))
 
             implementation(libs.compose.ui)
+            implementation(libs.compose.material3)
         }
     }
 }
+
+// Website is a landing page only - not a full app
+// Main targets: Android (app:androidApp) and iOS (app:iosApp)

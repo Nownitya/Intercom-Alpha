@@ -4,6 +4,12 @@ import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.serialization.Serializable
 import org.nowni.intercom_alpha.common.AudioProfile
 
+/**
+ * Core mesh transport interfaces and packet definitions.
+ *
+ * See: obsidian://open?vault=Intercom-Alpha&file=20-Resources%2Fadr%2FADR-002-BLE-Mesh-Primary-Transport.md
+ * See: obsidian://open?vault=Intercom-Alpha&file=10-Areas%2Fshared%2FMesh%20Transport%20Architecture.md
+ */
 @Serializable
 sealed class MeshPacket {
     @Serializable

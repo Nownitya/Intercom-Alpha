@@ -168,6 +168,8 @@ data class FecTelemetry(
  * - Single-parity XOR reconstruction ($P_1 = \bigoplus D_i$)
  * - Dual-parity Galois Field $GF(2^8)$ Reed-Solomon reconstruction for arbitrary 2-packet erasure
  * - Zero Java (`java.security.*`) or C/JNI dependencies (Rule 3)
+ *
+ * See: obsidian://open?vault=Intercom-Alpha&file=20-Resources%2Fadr%2FADR-016-Pure-KMP-Block-Erasure-FEC-And-Pitch-Synchronous-PLC.md
  */
 class MeshPacketFecEngine(
     initialRatio: FecRatio = FecRatio.RATIO_4_1,

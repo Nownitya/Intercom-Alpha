@@ -48,6 +48,9 @@ data class RatchetEnvelope(
  * - Ephemeral session keys advance per packet or time window.
  * - Out-of-order packet decryption via bounded skipped-key cache.
  * - Strict zeroization (key.fill(0)) ensuring compromised future keys cannot decrypt past sessions.
+ *
+ * See: obsidian://open?vault=Intercom-Alpha&file=20-Resources%2Fadr%2FADR-008-Noise-Protocol-Packet-Encryption.md
+ * See: obsidian://open?vault=Intercom-Alpha&file=20-Resources%2Fcode-snippets%2Fshared%2FMeshKeyRatchet%20Key%20Derivation.md
  */
 class MeshKeyRatchet(
     val localNodeId: String,

@@ -6,6 +6,9 @@ import kotlin.random.Random
 /**
  * Multiplatform RFC 8439 ChaCha20-Poly1305 AEAD cipher for securing
  * mesh audio frames and control signaling packets.
+ *
+ * See: obsidian://open?vault=Intercom-Alpha&file=20-Resources%2Fadr%2FADR-004-Crypto.md
+ * See: obsidian://open?vault=Intercom-Alpha&file=20-Resources%2Fcode-snippets%2Fshared%2FPacketCipher%20ChaCha20-Poly1305.md
  */
 class PacketCipher(
     val key: ByteArray

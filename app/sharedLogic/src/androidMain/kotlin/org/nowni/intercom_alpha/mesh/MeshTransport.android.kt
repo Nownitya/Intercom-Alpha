@@ -39,6 +39,7 @@ import org.nowni.intercom_alpha.group.GroupManager.Companion.INVITE_CODE_VERSION
 import java.nio.ByteBuffer
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
 
 class MeshTransportImpl(
     private val context: Context,
@@ -72,6 +73,11 @@ class MeshTransportImpl(
     private var localPeerId: String = UUID.randomUUID().toString()
     private var sequenceCounter: Long = 0
     private val connectedPeers = ConcurrentHashMap<String, Peer>()
+    private val forwardedRelayCount = AtomicLong()
+    val forwardedRelayPackets: Long get() = forwardedRelayCount.get()
+    private val connectedGattClients = ConcurrentHashMap<String, BluetoothDevice>()
+    private val clientMtu = ConcurrentHashMap<String, Int>()
+    private val notificationSubscribers = ConcurrentHashMap.newKeySet<String>()
     private val discoveredDevices = ConcurrentHashMap<String, BluetoothDevice>()
     private val handler = Handler(Looper.getMainLooper())
     private var isRunning = false
@@ -84,6 +90,7 @@ class MeshTransportImpl(
         const val SERVICE_UUID = MeshTransport.GATT_SERVICE_UUID
         const val CHARACTERISTIC_UUID = MeshTransport.GATT_CHARACTERISTIC_UUID
         const val MANUFACTURER_ID = MeshTransport.BLE_MANUFACTURER_ID
+        val NOTIFICATION_DESCRIPTOR_UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
     }
 
     init {
@@ -95,10 +102,46 @@ class MeshTransportImpl(
         gattServerCallback = object : BluetoothGattServerCallback() {
             override fun onConnectionStateChange(device: BluetoothDevice, status: Int, newState: Int) {
                 if (newState == BluetoothProfile.STATE_CONNECTED) {
+                    connectedGattClients[device.address] = device
                     Log.d(TAG, "Device connected: ${device.address}")
                 } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                     Log.d(TAG, "Device disconnected: ${device.address}")
+                    connectedGattClients.remove(device.address)
+                    clientMtu.remove(device.address)
+                    notificationSubscribers.remove(device.address)
                     removePeer(device.address)
+                }
+            }
+
+            override fun onMtuChanged(device: BluetoothDevice, mtu: Int) {
+                clientMtu[device.address] = mtu
+            }
+
+            override fun onDescriptorWriteRequest(
+                device: BluetoothDevice,
+                requestId: Int,
+                descriptor: BluetoothGattDescriptor,
+                preparedWrite: Boolean,
+                responseNeeded: Boolean,
+                offset: Int,
+                value: ByteArray
+            ) {
+                val status = when {
+                    descriptor.uuid != NOTIFICATION_DESCRIPTOR_UUID || preparedWrite ->
+                        BluetoothGatt.GATT_REQUEST_NOT_SUPPORTED
+                    offset != 0 -> BluetoothGatt.GATT_INVALID_OFFSET
+                    value.contentEquals(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE) -> {
+                        notificationSubscribers.add(device.address)
+                        BluetoothGatt.GATT_SUCCESS
+                    }
+                    value.contentEquals(BluetoothGattDescriptor.DISABLE_NOTIFICATION_VALUE) -> {
+                        notificationSubscribers.remove(device.address)
+                        BluetoothGatt.GATT_SUCCESS
+                    }
+                    else -> BluetoothGatt.GATT_FAILURE
+                }
+                if (responseNeeded) {
+                    gattServer?.sendResponse(device, requestId, status, offset, null)
                 }
             }
 
@@ -152,8 +195,12 @@ class MeshTransportImpl(
         stopScanning()
         closeGattServer()
         connectedPeers.clear()
+        connectedGattClients.clear()
+        clientMtu.clear()
+        notificationSubscribers.clear()
         discoveredDevices.clear()
         deduplicator.clear()
+        forwardedRelayCount.set(0)
         scheduler.clear()
         connectionStateValue = ConnectionState.DISCONNECTED
         connectionStateChannel.trySend(connectionStateValue)
@@ -204,7 +251,7 @@ class MeshTransportImpl(
             BluetoothGattCharacteristic.PERMISSION_WRITE
         )
         val descriptor = BluetoothGattDescriptor(
-            UUID.fromString("00002902-0000-1000-8000-00805f9b34fb"),
+            NOTIFICATION_DESCRIPTOR_UUID,
             BluetoothGattDescriptor.PERMISSION_WRITE
         )
         characteristic.addDescriptor(descriptor)
@@ -403,30 +450,52 @@ class MeshTransportImpl(
         // 2. Multi-hop flooding relay: decrement TTL and forward to other peers
         if (packet.ttl > 1 && config?.enableRelay == true) {
             val relayPacket = packet.copy(ttl = packet.ttl - 1)
-            broadcastPacket(relayPacket, excludeSender = senderId)
+            if (broadcastPacket(relayPacket, excludeSender = senderId)) {
+                forwardedRelayCount.incrementAndGet()
+            }
         }
     }
 
-    private fun broadcastPacket(packet: MeshPacket, excludeSender: String? = null) {
+    private fun broadcastPacket(packet: MeshPacket, excludeSender: String? = null): Boolean {
         val text = json.encodeToString(packet)
         val data = text.toByteArray(Charsets.UTF_8)
-        connectedPeers.forEach { (address, _) ->
+        var submittedToMeshPeer = false
+        connectedPeers.keys.forEach { address ->
             if (address != excludeSender) {
-                sendToPeer(address, data)
+                if (sendToPeer(address, data)) submittedToMeshPeer = true
             }
         }
-    }
-
-    private fun sendToPeer(address: String, data: ByteArray) {
-        gattServer?.connectedDevices?.forEach { device ->
-            if (device.address == address) {
-                val service = gattServer?.getService(UUID.fromString(SERVICE_UUID))
-                val characteristic = service?.getCharacteristic(UUID.fromString(CHARACTERISTIC_UUID))
-                if (characteristic != null) {
-                    characteristic.value = data
-                    gattServer?.notifyCharacteristicChanged(device, characteristic, false)
+        if (packet is MeshPacket.Control) {
+            val kind: Byte = when (packet.type) {
+                ControlType.REPEATER_BEACON -> 1
+                ControlType.REPEATER_PONG -> 2
+                else -> return submittedToMeshPeer
+            }
+            // External clients receive a type byte followed by the existing UTF-8 JSON payload.
+            val frame = byteArrayOf(kind) + packet.payload
+            notificationSubscribers.forEach { address ->
+                if (address != excludeSender && address !in connectedPeers.keys &&
+                    frame.size <= minOf((clientMtu[address] ?: 23) - 3, 512)
+                ) {
+                    sendToPeer(address, frame)
                 }
             }
+        }
+        return submittedToMeshPeer
+    }
+
+    private fun sendToPeer(address: String, data: ByteArray): Boolean {
+        val device = connectedGattClients[address] ?: return false
+        val server = gattServer ?: return false
+        val characteristic = server.getService(UUID.fromString(SERVICE_UUID))
+            ?.getCharacteristic(UUID.fromString(CHARACTERISTIC_UUID)) ?: return false
+        return synchronized(characteristic) {
+            characteristic.value = data
+            val submitted = server.notifyCharacteristicChanged(device, characteristic, false)
+            if (!submitted) {
+                Log.w(TAG, "Could not send ${data.size}-byte GATT notification")
+            }
+            submitted
         }
     }
 

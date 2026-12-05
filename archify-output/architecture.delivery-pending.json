@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "command": "deliver",
+  "status": "pending",
+  "receiptId": "a34bd07c-c924-4043-9d17-692c6b9788a4",
+  "input": "analysis/architecture.json",
+  "output": "architecture.html"
+}

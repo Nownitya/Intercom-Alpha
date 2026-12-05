@@ -12,7 +12,9 @@ import org.nowni.intercom_alpha.mesh.LinkQualityGrade
 import org.nowni.intercom_alpha.mesh.PeerLinkScore
 
 /**
- * Strategy for aggregating multiple peer link scores when selecting an adaptive bitrate.
+ * Dynamic Adaptive Bitrate Engine - scales audio encoding between 16-48 kbps based on Q_link.
+ *
+ * See: obsidian://open?vault=Intercom-Alpha&file=20-Resources%2Fadr%2FADR-015-Dynamic-Adaptive-Mesh-Bitrate-And-Link-Quality-Scoring.md
  */
 @Serializable
 enum class ClusterPolicy {

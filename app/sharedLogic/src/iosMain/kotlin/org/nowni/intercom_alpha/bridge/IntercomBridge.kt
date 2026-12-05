@@ -45,6 +45,13 @@ import org.nowni.intercom_alpha.text.CannedMessageCode
 import org.nowni.intercom_alpha.text.MeshTextManager
 import org.nowni.intercom_alpha.text.MeshTextMessage
 
+/**
+ * Thread-safe, non-blocking Kotlin/Swift bridge for Intercom-Alpha.
+ * Provides reactive callback observers with CancellationHandle bound to SwiftUI view lifecycles.
+ *
+ * See: obsidian://open?vault=Intercom-Alpha&file=10-Areas%2FiosApp%2FIntercomBridge.kt%20Patterns.md
+ * See: obsidian://open?vault=Intercom-Alpha&file=20-Resources%2Fcode-snippets%2Fios%2FKotlin%20Flow%20AsyncSequence%20Bridge.md
+ */
 @OptIn(ExperimentalForeignApi::class)
 class IntercomBridge(
     val localPeerId: String = "ios-local",

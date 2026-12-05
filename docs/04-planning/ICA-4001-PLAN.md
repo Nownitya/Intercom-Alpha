@@ -34,7 +34,7 @@ Use Jetpack Compose for Android and native SwiftUI for iOS. Both clients share t
 
 - Create Android and iOS mockups covering the primary flow and at least the locked-session recovery, group split, headset loss and last-admin departure states.
 - Validate the state walkthrough using the same two-rider and mixed-convoy scenarios on both platforms. Record confusing actions, status or wording and revise the designs.
-- Record owner approval and council findings in the applicable sprint report. Link the approved flow to the PRD and design spec when roadmap sequencing is active.
+- Record owner approval and verification findings in the applicable sprint report. Link the approved flow to the PRD and design spec when roadmap sequencing is active.
 - Hand the approved state contract to ICA-4002 for native Leave and shared microphone lifecycle work.
 
 [Council sprint plan](reports/2026-11-27-Rider-Intercom-Council-Plan.md) · [Product audit](reports/2026-11-27-Rider-Intercom-Product-Audit.md) · [Transport and field scenarios](reports/2026-11-27-Intercom-Transport-Comparison.md)
