@@ -1,10 +1,24 @@
+---
+title: "Master Engineering Roadmap & Milestones — Intercom-Alpha"
+type: "roadmap"
+status: "active"
+owner: "Nemotron"
+last_updated: "2025-06-15"
+sprint: "Sprint 38"
+branch: "feature/ICA-3801-basecamp-console"
+commits: ["806dee6", "5516dc3"]
+github_issue: "#8"
+github_pr: "#7"
+tags: ["roadmap", "milestones", "sprint-38", "planning"]
+---
+
 # Master Engineering Roadmap & Milestones — Intercom-Alpha
 
 [Proposed rider sprints and release sequencing](reports/2026-11-27-Rider-Intercom-Council-Plan.md)
 
 > **Status:** Active / Tracked  
 > **Current Version:** `v3.0.0-beta1` (Verified & Released)  
-> **Current planning:** Sprint 38 → ICA-3801 — Basecamp Console
+> **Current planning:** Sprint 38 → ICA-3801 — Basecamp Console  
 > **Delivery:** Sprints 01–37 complete locally through the Sprint 37 closeout. Sprint 39 is planned.
 
 Master Project Hub: [[Intercom-Alpha|Master Project Hub]] • Kanban Board: [[Kanban|Agile Kanban]]

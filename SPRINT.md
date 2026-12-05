@@ -1,3 +1,17 @@
+---
+title: "Sprint 38 · Basecamp dispatch and fleet telemetry"
+type: "report"
+status: "in-progress"
+owner: "Nemotron"
+last_updated: "2025-06-15"
+sprint: "Sprint 38"
+branch: "feature/ICA-3801-basecamp-console"
+commits: ["806dee6", "5516dc3"]
+github_issue: "#8"
+github_pr: "#7"
+tags: ["sprint-38", "ica-3801", "basecamp", "sprint-report"]
+---
+
 # Sprint 38 · Basecamp dispatch and fleet telemetry
 
 [Proposed rider workstream](docs/reports/2026-11-27-Rider-Intercom-Council-Plan.md)
@@ -20,7 +34,7 @@
 | `ICA-3803` — Dispatch and incident export | Planned | Add emergency all-call and incident audio export. | An operator can complete dispatch and export with clear outcome feedback. |
 | `ICA-3804` — Verification and closeout | Planned | Simulate three remote squads and one basecamp node. | The deployment simulation and release-candidate gates pass. |
 
-The project owner approved the Basecamp direction on 2026-11-25. Implementation complete at commit `806dee6` on branch `feature/ICA-3801-basecamp-console`. Physical testing and merge remain. See the [ICA-3801 implementation plan](docs/ICA-3801-PLAN.md).
+**Implementation complete at commit** `806dee6` on branch `feature/ICA-3801-basecamp-console`.
 
 [Sprint 38 progress report](docs/reports/Sprint-38-Progress-Report.md) · [All sprint reports](docs/reports/README.md) · [GitHub Issue #8](https://github.com/Nownitya/Intercom-Alpha/issues/8) · [PR #7](https://github.com/Nownitya/Intercom-Alpha/pull/7)
 

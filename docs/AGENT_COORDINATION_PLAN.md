@@ -1,3 +1,17 @@
+---
+title: "Agent Coordination Plan — Intercom-Alpha"
+type: "coordination"
+status: "active"
+owner: "All"
+last_updated: "2025-06-15"
+sprint: "Sprint 38"
+branch: "feature/ICA-3801-basecamp-console"
+commits: ["806dee6", "5516dc3"]
+github_issue: "#8"
+github_pr: "#7"
+tags: ["coordination", "multi-agent", "workflow", "sprint-38"]
+---
+
 # Agent Coordination Plan — Intercom-Alpha
 
 > **Purpose:** Single source of truth for multi-agent coordination (Nemotron in Android Studio, Codex, Human).
@@ -47,12 +61,13 @@ Record disagreements/blockers so next agent picks up without re-reading chat.
 
 | Task ID | Description | Owner | Branch | Status | GitHub Issue |
 |---------|-------------|-------|--------|--------|--------------|
-| **ICA-3801-WEB** | Clean web app: remove all Bluetooth/Basecamp code, keep landing page only | **Nemotron** | `cleanup/web-landing-page` | 🔄 In Progress | #TBD |
-| **ICA-3801-DOC** | Update `docs/ICA-3801-PLAN.md`: record "website = landing page only" | **Nemotron** | same | ⏳ Pending | #TBD |
-| **ICA-3801-CLEAN** | Remove leftover Bluetooth imports from `webApp` sources | **Nemotron** | same | ⏳ Pending | #TBD |
-| **ICA-3801-PHYSICAL** | Physical test: Phone A (repeater) + Phone B (operator) → forwarding, ping/pong, stale telemetry, reconnect recovery | **Human** | N/A | ⏳ Pending | #TBD |
-| **ICA-3801-EVIDENCE** | Record build SHA, device models, test results on GitHub issue | **Human** | N/A | ⏳ Pending | #TBD |
-| **ICA-3801-MERGE** | Final PR review, auto-merge enable, verify merge | **Codex** | `main` | ⏳ Pending | #TBD |
+| **ICA-3801-WEB** | Clean web app: remove all Bluetooth/Basecamp code, landing page only | **Nemotron** | `cleanup/web-landing-page` | ✅ Done | #8 |
+| **ICA-3801-DOC** | Update `docs/ICA-3801-PLAN.md`: record "website = landing page only" | **Nemotron** | same | ✅ Done | #8 |
+| **ICA-3801-CLEAN** | Remove leftover Bluetooth imports from `webApp` sources | **Nemotron** | same | ✅ Done | #8 |
+| **ICA-3801-MOBILE** | Mobile operator flow: HomeUiState, RepeaterUiState expose isRepeaterModeActive & repeaterTelemetry | **Nemotron** | `feature/ICA-3801-basecamp-console` | ✅ Done | #8 |
+| **ICA-3801-PHYSICAL** | Physical test: Phone A (repeater) + Phone B (operator) → forwarding, ping/pong, stale telemetry, reconnect recovery | **Human** | N/A | ⏳ Pending | #8 |
+| **ICA-3801-EVIDENCE** | Record build SHA, device models, test results on GitHub issue | **Human** | N/A | ⏳ Pending | #8 |
+| **ICA-3801-MERGE** | Final PR review, auto-merge enable, verify merge | **Codex** | `main` | ⏳ Pending | #8 |
 
 ### ICA-3802 Fleet Monitoring (Next Phase)
 
@@ -109,14 +124,14 @@ Record disagreements/blockers so next agent picks up without re-reading chat.
 
 | Step | Action | Agent | Done? |
 |------|--------|-------|-------|
-| 1 | Create GitHub issue "ICA-3801 Closeout Checklist" with table above | **Human** | ☐ |
-| 2 | Link PR #7 in that issue | **Human** | ☐ |
-| 3 | Clean web app (remove Bluetooth code) | **Nemotron** | 🔄 |
-| 4 | Update `docs/ICA-3801-PLAN.md` | **Nemotron** | ☐ |
-| 5 | Push commit, update issue with SHA | **Nemotron** | ☐ |
-| 6 | Physical device test (2 phones) | **Human** | ☐ |
-| 7 | Record evidence on issue | **Human** | ☐ |
-| 8 | Codex reviews PR, enables auto-merge | **Codex** | ☐ |
+| 1 | Create GitHub issue "ICA-3801 Closeout Checklist" with table above | **Human** | ✅ |
+| 2 | Link PR #7 in that issue | **Human** | ✅ |
+| 3 | Clean web app (remove Bluetooth code) | **Nemotron** | ✅ |
+| 4 | Update `docs/ICA-3801-PLAN.md` | **Nemotron** | ✅ |
+| 5 | Push commit, update issue with SHA | **Nemotron** | ✅ |
+| 6 | Physical device test (2 phones) | **Human** | ⏳ |
+| 7 | Record evidence on issue | **Human** | ⏳ |
+| 8 | Codex reviews PR, enables auto-merge | **Codex** | ⏳ |
 
 ---
 

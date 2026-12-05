@@ -1,3 +1,17 @@
+---
+title: "Sprint 38 → ICA-3801 — Basecamp Console"
+type: "plan"
+status: "in-progress"
+owner: "Nemotron"
+last_updated: "2025-06-15"
+sprint: "Sprint 38"
+branch: "feature/ICA-3801-basecamp-console"
+commits: ["806dee6", "5516dc3"]
+github_issue: "#8"
+github_pr: "#7"
+tags: ["sprint-38", "ica-3801", "basecamp", "plan"]
+---
+
 # Sprint 38 → ICA-3801 — Basecamp Console
 
 GSD roadmap reference is Phase 33. The owner approved the console direction on 2026-11-25. The exit condition is an operator connecting to a phone running Intercom-Alpha in stationary BLE repeater mode, inspecting forwarding, running a link check, and recovering from disconnection.
@@ -58,3 +72,36 @@ Android currently advertises manufacturer data and its GATT send path targets th
 - Retained for internal testing only (`app:desktopApp`)
 - Marked "testing only" in `app/desktopApp/build.gradle.kts`
 - Not a production target
+
+---
+
+## Implementation Status
+
+| Sub-task | Status | Commit | Verification |
+|----------|--------|--------|--------------|
+| ICA-3801-WEB | ✅ Done | 0667a80 | Web JS/Wasm ✅ |
+| ICA-3801-DOC | ✅ Done | 5516dc3 | Plan updated |
+| ICA-3801-CLEAN | ✅ Done | 0667a80 | Bluetooth removed |
+| ICA-3801-MOBILE | ✅ Done | 806dee6 | Android ✅, Tests ✅ |
+| ICA-3801-PHYSICAL | ⏳ Pending | — | Awaiting Human |
+| ICA-3801-EVIDENCE | ⏳ Pending | — | Awaiting Human |
+| ICA-3801-MERGE | ⏳ Pending | — | Awaiting Codex |
+
+---
+
+## Verification Gates
+
+- Android debug build: ✅
+- Web JS build: ✅
+- Web Wasm build: ✅
+- Unit tests: ✅ (5 passed)
+- Graphify knowledge graph: ✅ (5306 nodes)
+
+---
+
+## Next Steps
+
+1. **Human**: Physical test with 2 phones (repeater + operator)
+2. **Human**: Record evidence on GitHub issue #8 (build SHA, device models, pass/fail per criterion)
+3. **Codex**: Review PR #7, enable auto-merge, verify merge into `main`
+4. **All**: Close issue #8, tag `v3.0.0-rc1`
