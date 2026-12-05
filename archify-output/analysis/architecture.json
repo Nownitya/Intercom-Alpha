@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Intercom-Alpha Architecture",
+    "output": "architecture.html"
+  },
+  "components": [
+    {
+      "id": "app-androidApp",
+      "type": "frontend",
+      "label": "Android App",
+      "pos": [100, 100]
+    },
+    {
+      "id": "app-iosApp",
+      "type": "frontend",
+      "label": "iOS App",
+      "pos": [100, 300]
+    },
+    {
+      "id": "app-sharedUI",
+      "type": "frontend",
+      "label": "Shared UI",
+      "pos": [300, 100]
+    },
+    {
+      "id": "app-sharedLogic",
+      "type": "backend",
+      "label": "Shared Logic",
+      "pos": [300, 200]
+    },
+    {
+      "id": "app-webApp",
+      "type": "frontend",
+      "label": "Web App",
+      "pos": [100, 500]
+    },
+    {
+      "id": "app-desktopApp",
+      "type": "frontend",
+      "label": "Desktop App",
+      "pos": [300, 500]
+    },
+    {
+      "id": "core",
+      "type": "backend",
+      "label": "Core",
+      "pos": [500, 200]
+    },
+    {
+      "id": "server",
+      "type": "backend",
+      "label": "Server",
+      "pos": [700, 200]
+    }
+  ]
+}

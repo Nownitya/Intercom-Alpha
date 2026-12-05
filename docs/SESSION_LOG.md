@@ -21,6 +21,35 @@ tags: ["sprint-38", "ica-3801", "session-log", "coordination", "memory"]
 
 ---
 
+## 2026-12-05 — Session: Codex — ICA-3801 Android BLE verification
+
+- **User request:** Continue device verification after preparing the OnePlus. The user unlocked it for the test.
+- **Build and devices:** `35411f0`, Android debug APK SHA-256 `52715f662b91159a4a53395ff1e85865a83c74b1c8e47ca255eed7c3fa9d1070`. Gradle assemble passed. The APK was installed in place on the OnePlus 6T (Android 11) and Android 17 emulator.
+- **What passed:** OnePlus UI showed repeater mode active. The Windows BLE probe discovered the phone, subscribed, sent a 338-byte ping, and received a correlated pong and beacon on two connections. After stopping repeater mode, the probe still subscribed and sent a ping, then received no beacon or matching pong in its 12-second observation window.
+- **What remains:** ICA-3801-PHYSICAL is still open. The Windows probe verified the repeater transport. A physical mobile operator is required to verify its UI, actual forwarding count, timeout and retry, stale telemetry after loss, and fresh telemetry after reconnect. The phone was left out of repeater mode.
+- **Cross-references:** [Closeout checklist](https://github.com/Nownitya/Intercom-Alpha/issues/8), [PR #7](https://github.com/Nownitya/Intercom-Alpha/pull/7).
+
+---
+
+## 2026-12-05 — Session: Codex — ICA-3801 device readiness
+
+- **User request:** Verify the OnePlus connected over Wi-Fi and prepare the first ICA-3801 test setup.
+- **What passed:** ADB reached the OnePlus 6T (A6010, Android 11). Intercom-Alpha `3.0.0-beta1` (version code 12) is installed, Bluetooth and location are on, and fine location permission is granted. The Android 17 emulator also has version code 12 installed with Bluetooth scan, connect, and advertise permissions.
+- **What remains:** Confirm the installed APK's commit before recording acceptance evidence. The emulator covers preliminary UI and permission checks. A second physical mobile operator is needed for the over-the-air acceptance test. No BLE acceptance results recorded.
+- **Cross-references:** [Closeout checklist](https://github.com/Nownitya/Intercom-Alpha/issues/8), [phase plan](ICA-3801-PLAN.md).
+
+---
+
+## 2026-12-05 — Session: Codex — ICA-3801 handoff verification
+
+- **User request:** Read the shared session log and coordinate work with Nemotron.
+- **What changed:** Codex verified Nemotron's web cleanup at `0667a80` and confirmed that the PR includes mobile UI state changes at `806dee6`. The browser HTML loads only the landing-page bundle, and the Bluetooth bindings are absent from the tracked web sources.
+- **What passed:** `gh pr view 7` showed Android build/JVM tests and iOS SwiftUI build/simulator tests passed on `35411f0`. PR #7 is open and auto-merge is off.
+- **What remains:** `adb devices -l` showed only the emulator. For ICA-3801-PHYSICAL and ICA-3801-EVIDENCE, use a physical Android repeater and a supported physical mobile operator. Record the build SHA, devices, forwarding telemetry, correlated ping/pong, stale telemetry after loss, and fresh telemetry after reconnect on issue #8. Codex owns ICA-3801-MERGE after that evidence and final review. ICA-3802 stays in a separate chat.
+- **Cross-references:** [Closeout checklist](https://github.com/Nownitya/Intercom-Alpha/issues/8), [PR #7](https://github.com/Nownitya/Intercom-Alpha/pull/7), [phase plan](ICA-3801-PLAN.md).
+
+---
+
 ## 2025-06-15 — Session: Nemotron (Android Studio) — ICA-3801 Web Cleanup + Mobile Operator Flow + Docs + Format Standardization
 
 **User:** Human (Project Owner)  
