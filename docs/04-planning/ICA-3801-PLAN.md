@@ -3,7 +3,7 @@ title: "Sprint 38 → ICA-3801 — Basecamp Console"
 type: "plan"
 status: "in-progress"
 owner: "Nemotron"
-last_updated: "2025-06-15"
+last_updated: "2026-12-05"
 sprint: "Sprint 38"
 branch: "feature/ICA-3801-basecamp-console"
 commits: ["806dee6", "5516dc3"]
@@ -14,7 +14,7 @@ tags: ["sprint-38", "ica-3801", "basecamp", "plan"]
 
 # Sprint 38 → ICA-3801 — Basecamp Console
 
-GSD roadmap reference is Phase 33. The owner approved the console direction on 2026-11-25. The exit condition is an operator connecting to a phone running Intercom-Alpha in stationary BLE repeater mode, inspecting forwarding, running a link check, and recovering from disconnection.
+GSD roadmap reference is Phase 33. The owner approved the console direction on 2026-11-25 and the revised ICA-3801 acceptance gate on 2026-12-05. Closeout requires physical Android repeater diagnostics from the internal Windows BLE probe, passing focused JVM tests for shared relay and connection behavior, and the required PR checks and review. Physical mobile operator verification and live forwarding to a distinct BLE mesh peer are tracked in [follow-up #9](https://github.com/Nownitya/Intercom-Alpha/issues/9).
 
 ## Product constraints
 
@@ -57,7 +57,7 @@ Android currently advertises manufacturer data and its GATT send path targets th
 ## 3. Connect the console and verify the exit condition
 
 - Console runs on **mobile devices** (Android/iOS) connecting to a phone in stationary repeater mode. Present connected, connecting, disconnected, and unsupported states. Expose device connection, forwarding metrics, and a link check with success, timeout, and retry feedback.
-- Run the required Gradle tests, Android and iOS simulator compile gates, and desktop/web build checks. Exercise the entire operator flow on supported mobile hosts with the Android phone in repeater mode, including Bluetooth loss and reconnection. Record the phone, Android/iOS version, app build, and host versions alongside results.
+- Run the required Gradle tests, Android and iOS simulator compile gates, and desktop/web build checks. For ICA-3801, record the physical Android repeater build and OS, real BLE beacons, a correlated ping/pong before and after reconnect, and diagnostic silence with repeater mode off. Use focused JVM tests for timeout, stale telemetry, and shared forwarding telemetry behavior. Exercise the full operator flow on physical mobile hosts and measure live forwarding under [follow-up #9](https://github.com/Nownitya/Intercom-Alpha/issues/9).
 - Run Graphify and the OpenCodeReview preview and rule gates before committing. Record findings and address the required severities. Advance to fleet monitoring when ICA-3801 passes its exit condition.
 
 ## 4. Website Cleanup (Completed 2025-06-15)
@@ -83,8 +83,8 @@ Android currently advertises manufacturer data and its GATT send path targets th
 | ICA-3801-DOC | ✅ Done | 5516dc3 | Plan updated |
 | ICA-3801-CLEAN | ✅ Done | 0667a80 | Bluetooth removed |
 | ICA-3801-MOBILE | ✅ Done | 806dee6 | Android ✅, Tests ✅ |
-| ICA-3801-PHYSICAL | ⏳ Pending | — | Awaiting Human |
-| ICA-3801-EVIDENCE | ⏳ Pending | — | Awaiting Human |
+| ICA-3801-PHYSICAL | Passed revised gate | 35411f0 | OnePlus 6T (Android 11) and Windows BLE probe. Remaining physical checks tracked in #9. |
+| ICA-3801-EVIDENCE | Recorded | 35411f0 | Issue #8 records hardware evidence and 11 passing focused JVM tests. |
 | ICA-3801-MERGE | ⏳ Pending | — | Awaiting Codex |
 
 ---
@@ -101,7 +101,6 @@ Android currently advertises manufacturer data and its GATT send path targets th
 
 ## Next Steps
 
-1. **Human**: Physical test with 2 phones (repeater + operator)
-2. **Human**: Record evidence on GitHub issue #8 (build SHA, device models, pass/fail per criterion)
-3. **Codex**: Review PR #7, enable auto-merge, verify merge into `main`
-4. **All**: Close issue #8, tag `v3.0.0-rc1`
+1. **Codex**: Finish the required PR review, enable auto-merge, and verify PR #7 merges into `main`.
+2. **Codex**: Close issue #8 after verifying the merge.
+3. **Follow-up #9**: Verify the physical mobile operator flow and live mesh forwarding.
